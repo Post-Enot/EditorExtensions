@@ -215,6 +215,29 @@ public struct ItemCostData
 
 ![](https://github.com/user-attachments/assets/9238fc00-9395-4b80-9061-95539a44df5b)
 
+### PathFieldAttribute
+
+Превращает строковое поле в путь с текстовым вводом и кнопкой выбора через проводник. Поддерживает файлы и папки, а также путь внутри проекта или вне его.
+
+```csharp
+[SerializeField, PathField(PathScope.InsideProject, Kind = PathKind.File, Extension = "cs", DefaultFileName = "StoryTags.cs")]
+private string generatedCodePath = "Assets/_Babylon/Scripts/DataAssets/StoryTags/StoryTags.cs";
+
+[SerializeField, PathField(PathScope.OutsideProject, Kind = PathKind.File, Extension = "txt")]
+private string exportPath = "C:/Temp/export.txt";
+```
+
+- `PathScope.InsideProject` — путь относительно корня проекта (`Assets/...`), диалог `SaveFilePanelInProject`;
+- `PathScope.OutsideProject` — абсолютный путь вне проекта, диалоги `SaveFilePanel`/`SaveFolderPanel`;
+- `PathKind.File` / `PathKind.Folder` — файл или папка;
+- `Extension` — расширение файла без точки; для папок игнорируется;
+- `DefaultFileName` — имя файла/папки для пустого значения;
+- `Title` — заголовок диалога; по умолчанию подпись поля;
+- `ButtonTooltip` — подсказка кнопки;
+- `Validate` — показывать `HelpBox` с ошибкой под полем (по умолчанию `true`).
+
+`PathField` — это `BaseField<string>`, поэтому его можно использовать в собственных редакторных окнах и биндить через `BindProperty(serializedProperty)`. Для `InsideProject` выбранная вне проекта папка отклоняется с сообщением; для `OutsideProject` так же отклоняется путь внутри проекта. Ручной ввод проверяется и показывает ошибку под полем.
+
 ## Модифицирующие атрибуты
 
 ### LabelAttribute

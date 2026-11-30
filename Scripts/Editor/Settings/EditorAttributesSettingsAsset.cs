@@ -106,6 +106,7 @@ namespace PostEnot.EditorExtensions.Editor
 
         [AutoStaticsCleanup] private static Settings _settings;
         [AutoStaticsCleanup] private static EditorAttributesSettingsAsset _instance;
+        [AutoStaticsCleanup] private static bool _isUpdatingSettingsCache;
 
         public void InvokeSpecialNamesChanged() => SpecialNamesChanged?.Invoke();
 
@@ -162,10 +163,27 @@ namespace PostEnot.EditorExtensions.Editor
             => SettingsUtility.SetSettingsAsset(settingsAsset, _settings, _prefKeySettingsGuid);
 
         private static void UpdateSettingsCache()
-            => _instance = SettingsUtility.GetOrCreateSettingsAsset<EditorAttributesSettingsAsset>(
+        {
+            // settings.Save() внутри GetOrCreateSettingsAsset поднимает afterSettingsSaved,
+            // поэтому без защиты повторный вызов уходит в бесконечную рекурсию.
+            if (_isUpdatingSettingsCache)
+            {
+                return;
+            }
+
+            _isUpdatingSettingsCache = true;
+            try
+            {
+                _instance = SettingsUtility.GetOrCreateSettingsAsset<EditorAttributesSettingsAsset>(
                     _settings,
                     _prefKeySettingsGuid,
                     _defaultCreateSettingsPath,
                     _defaultSettingsGUID);
+            }
+            finally
+            {
+                _isUpdatingSettingsCache = false;
+            }
+        }
     }
 }

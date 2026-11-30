@@ -4,7 +4,8 @@
     "references": [
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
-        "PostEnot.EditorExtensions.Editor"
+        "PostEnot.EditorExtensions.Editor",
+        "GUID:ee1815bdb202ad443915f7a3215c28ae"
     ],
     "includePlatforms": [
         "Editor"
