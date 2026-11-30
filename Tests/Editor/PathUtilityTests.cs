@@ -76,8 +76,10 @@ namespace PostEnot.EditorExtensions.Editor.Tests
         [Test]
         public void Validate_OutsideFileInsideProject_ReturnsFalse()
         {
+            string inside = PathUtility.ToAbsolute("Assets/Scratch/File.txt");
+
             bool isValid = PathUtility.Validate(
-                "Assets/Scratch/File.txt",
+                inside,
                 PathScope.OutsideProject,
                 PathKind.File,
                 "txt",
@@ -104,8 +106,10 @@ namespace PostEnot.EditorExtensions.Editor.Tests
         [Test]
         public void Validate_OutsideFolderInsideProject_ReturnsFalse()
         {
+            string inside = PathUtility.ToAbsolute("Assets/Scratch");
+
             bool isValid = PathUtility.Validate(
-                "Assets/Scratch",
+                inside,
                 PathScope.OutsideProject,
                 PathKind.Folder,
                 string.Empty,
