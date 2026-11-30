@@ -7,23 +7,43 @@ using UnityEngine.UIElements;
 namespace PostEnot.EditorExtensions.Editor
 {
     /// <summary>
-    /// Поле пути в инспекторе: текстовый ввод и кнопка выбора через проводник.
-    /// Наследует <see cref="BaseField{T}"/>, поэтому поддерживает <c>BindProperty</c>.
+    /// Поле пути в инспекторе: стандартное текстовое поле <see cref="TextField"/> с кнопкой выбора
+    /// через проводник. Наследует <see cref="TextField"/>, поэтому использует те же USS-классы,
+    /// отступы и выравнивание, что и обычное строковое поле.
     /// </summary>
-    public sealed class PathField : BaseField<string>
+    public sealed class PathField : TextField
     {
         public PathField() : this(null) { }
 
-        public PathField(string label) : base(label, null)
+        public PathField(string label) : base(label)
         {
-            _textField = new TextField
+            isDelayed = true;
+
+            PropertyInfo visualInputProperty = typeof(BaseField<string>).GetProperty(
+                "visualInput",
+                BindingFlags.NonPublic | BindingFlags.Instance);
+            var originalInput = (VisualElement)visualInputProperty.GetValue(this);
+            originalInput.style.marginLeft = 0;
+            originalInput.style.marginRight = 0;
+            originalInput.style.flexGrow = 1;
+            originalInput.style.flexShrink = 1;
+            originalInput.AddToClassList("unity-property-field__input");
+
+            Label labelElement = this.Q<Label>(className: "unity-base-field__label");
+            if (labelElement != null)
             {
-                name = "path-text-field",
-                isDelayed = true
+                labelElement.AddToClassList("unity-property-field__label");
+            }
+
+            var row = new VisualElement
+            {
+                name = "path-input"
             };
-            _textField.style.flexGrow = 1;
-            _textField.style.flexShrink = 1;
-            _textField.style.height = 18;
+            row.AddToClassList("unity-base-field__input");
+            row.style.flexDirection = FlexDirection.Row;
+            row.style.flexGrow = 1;
+            row.style.flexShrink = 1;
+            row.Add(originalInput);
 
             _browseButton = new Button(Browse)
             {
@@ -32,10 +52,14 @@ namespace PostEnot.EditorExtensions.Editor
             };
             _browseButton.style.width = 24;
             _browseButton.style.height = 18;
+            _browseButton.style.alignSelf = Align.Center;
+            _browseButton.style.marginTop = 0;
+            _browseButton.style.marginBottom = 0;
             _browseButton.style.marginLeft = 2;
             _browseButton.style.marginRight = 0;
+            _browseButton.style.flexShrink = 0;
 
-            Texture2D icon = UIUtility.LoadIcon("builtin:Folder Icon");
+            Texture2D icon = UIUtility.LoadIcon("builtin:FolderOpened Icon");
             if (icon != null)
             {
                 _browseButton.iconImage = Background.FromTexture2D(icon);
@@ -45,31 +69,12 @@ namespace PostEnot.EditorExtensions.Editor
                 _browseButton.text = "...";
             }
 
-            var input = new VisualElement
-            {
-                name = "path-input"
-            };
-            input.style.flexDirection = FlexDirection.Row;
-            input.style.flexGrow = 1;
-            input.style.flexShrink = 1;
-            input.style.height = 18;
-            input.Add(_textField);
-            input.Add(_browseButton);
-
-            PropertyInfo visualInput = typeof(BaseField<string>).GetProperty(
-                "visualInput",
-                BindingFlags.NonPublic | BindingFlags.Instance);
-            visualInput.SetValue(this, input);
-
-            style.flexGrow = 0;
-            style.flexShrink = 0;
-            style.height = 18;
-
-            _textField.RegisterValueChangedCallback(OnTextChanged);
+            row.Add(_browseButton);
+            visualInputProperty.SetValue(this, row);
+            originalInput.RegisterCallback<GeometryChangedEvent>(OnInputGeometryChanged);
             AddToClassList("pe-path-field");
         }
 
-        private readonly TextField _textField;
         private readonly Button _browseButton;
 
         /// <summary>
@@ -153,28 +158,13 @@ namespace PostEnot.EditorExtensions.Editor
             }
         }
 
-        /// <inheritdoc />
-        public override string value
+        private void OnInputGeometryChanged(GeometryChangedEvent context)
         {
-            get => base.value;
-            set
+            float inputHeight = context.newRect.height;
+            if ((inputHeight > 0.0f) && !Mathf.Approximately(_browseButton.resolvedStyle.height, inputHeight))
             {
-                base.value = value;
-                _textField.SetValueWithoutNotify(value ?? string.Empty);
+                _browseButton.style.height = inputHeight;
             }
-        }
-
-        /// <inheritdoc />
-        public override void SetValueWithoutNotify(string newValue)
-        {
-            base.SetValueWithoutNotify(newValue);
-            _textField?.SetValueWithoutNotify(newValue ?? string.Empty);
-        }
-
-        private void OnTextChanged(ChangeEvent<string> context)
-        {
-            value = context.newValue;
-            context.StopPropagation();
         }
     }
 }
