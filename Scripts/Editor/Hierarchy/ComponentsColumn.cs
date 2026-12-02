@@ -24,7 +24,10 @@ namespace PostEnot.EditorExtensions.Editor
         static void OnBindView(HierarchyWindow window, HierarchyView view)
         {
             EditorAttributesSettingsAsset settings = EditorAttributesSettingsAsset.GetSettings();
-            view.styleSheets.Add(settings.ComponentsColumnStyleSheet);
+            if (settings.ComponentsColumnStyleSheet != null)
+            {
+                view.styleSheets.Add(settings.ComponentsColumnStyleSheet);
+            }
         }
 
         [HierarchyViewColumnDescriptor(_columnId)]

@@ -44,7 +44,10 @@ namespace PostEnot.EditorExtensions.Editor
         {
             slider.AddToClassList(BaseField<float>.alignedFieldUssClassName);
             EditorAttributesSettingsAsset settingsAsset = EditorAttributesSettingsAsset.GetSettings();
-            slider.styleSheets.Add(settingsAsset.SliderStyleSheet);
+            if (settingsAsset.SliderStyleSheet != null)
+            {
+                slider.styleSheets.Add(settingsAsset.SliderStyleSheet);
+            }
             if (!string.IsNullOrWhiteSpace(attribute.MinLabel) && !string.IsNullOrWhiteSpace(attribute.MaxLabel))
             {
                 VisualElement dragContainer = slider.Q<VisualElement>("unity-drag-container");

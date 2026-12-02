@@ -156,7 +156,7 @@ namespace PostEnot.EditorExtensions.Editor
         /// Типы аргументов отсутствуют, поэтому строго разрешить перегрузку
         /// нельзя — правила носят договорной характер.
         /// </summary>
-        private static bool IsBetterMethod(MethodInfo candidate, MethodInfo current)
+        private static bool IsBetterMethod(MethodInfo candidate, MethodInfo? current)
         {
             if (current == null)
             {

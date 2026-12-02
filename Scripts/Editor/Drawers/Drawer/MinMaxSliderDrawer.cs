@@ -20,7 +20,10 @@ namespace PostEnot.EditorExtensions.Editor
             }
             AdvancedMinMaxSlider minMaxSlider = new(preferredLabel, attribute.Min, attribute.Max);
             minMaxSlider.BindProperty(property);
-            minMaxSlider.styleSheets.Add(Settings.MinMaxSliderStyleSheet);
+            if (Settings.MinMaxSliderStyleSheet != null)
+            {
+                minMaxSlider.styleSheets.Add(Settings.MinMaxSliderStyleSheet);
+            }
             minMaxSlider.AddToClassList(BaseField<object>.alignedFieldUssClassName);
             return minMaxSlider;
         }

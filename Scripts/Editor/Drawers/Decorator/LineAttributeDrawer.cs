@@ -34,7 +34,10 @@ namespace PostEnot.EditorExtensions.Editor
             };
             EditorAttributesSettingsAsset settingsAsset = EditorAttributesSettingsAsset.GetSettings();
             lineDecorator.AddToClassList("pe-line-decorator");
-            lineDecorator.styleSheets.Add(settingsAsset.LineDecoratorStyleSheet);
+            if (settingsAsset.LineDecoratorStyleSheet != null)
+            {
+                lineDecorator.styleSheets.Add(settingsAsset.LineDecoratorStyleSheet);
+            }
             if (lineAttribute.HeightInPixels > 0)
             {
                 lineDecorator.style.height = new Length(lineAttribute.HeightInPixels, LengthUnit.Pixel);

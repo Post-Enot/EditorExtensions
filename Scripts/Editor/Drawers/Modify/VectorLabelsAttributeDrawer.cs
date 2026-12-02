@@ -55,7 +55,10 @@ namespace PostEnot.EditorExtensions.Editor
             SetLabel(xAxisField, attribute.XLabel);
             SetLabel(yAxisField, attribute.YLabel);
             SetLabel(zAxisField, attribute.ZLabel);
-            vectorField.styleSheets.Add(Settings.VectorLabelsStyleSheet);
+            if (Settings.VectorLabelsStyleSheet != null)
+            {
+                vectorField.styleSheets.Add(Settings.VectorLabelsStyleSheet);
+            }
             vectorField.AddToClassList("pe-vector-labels");
             TextValueField<T> lastAxisField = zAxisField ?? yAxisField ?? xAxisField;
             lastAxisField?.AddToClassList("pe-vector-labels__last-composite-field");
